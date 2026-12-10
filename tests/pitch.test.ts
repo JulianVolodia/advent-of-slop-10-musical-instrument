@@ -36,6 +36,15 @@ test('zero semitones returns the same loop', () => {
   assert.deepEqual(Array.from(same.slice(0, 50)), Array.from(tone.slice(0, 50)));
 });
 
+test('the shifted tone is smooth: no clicks or spikes between samples', () => {
+  const up = shiftPitch(tone, 12);
+  let maxStep = 0;
+  for (let i = 1; i < up.length; i++) maxStep = Math.max(maxStep, Math.abs((up[i] ?? 0) - (up[i - 1] ?? 0)));
+  // A clean 1000 Hz sine of amplitude 1 has a largest step of 2 sin(pi * 1000 / 16000), about 0.39.
+  const limit = 2 * Math.sin((Math.PI * 1000) / SR) * 1.5;
+  assert.ok(maxStep < limit, `largest step ${maxStep}, limit ${limit}`);
+});
+
 test('the shifted loop is not silent', () => {
   const up = shiftPitch(tone, 5);
   let peak = 0;

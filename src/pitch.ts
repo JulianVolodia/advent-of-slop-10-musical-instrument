@@ -76,7 +76,9 @@ export function shiftPitch(input: Float32Array, semitones: number): Float32Array
   const lastPhase = new Float64Array(BINS);
   const sumPhase = new Float64Array(BINS);
   const mags = new Float64Array(BINS);
+  const inPhase = new Float64Array(BINS);
   const phases = new Float64Array(BINS);
+  const owners = new Int32Array(BINS);
   const out = new Float64Array(outLen);
   const norm = new Float64Array(outLen);
   const re = new Float64Array(N);
@@ -100,7 +102,29 @@ export function shiftPitch(input: Float32Array, semitones: number): Float32Array
       const freq = (omega[k] ?? 0) + delta / HOP;
       sumPhase[k] = (sumPhase[k] ?? 0) + freq * hopOut;
       mags[k] = Math.hypot(r, i);
+      inPhase[k] = phase;
       phases[k] = sumPhase[k] ?? 0;
+    }
+
+    // Identity phase locking: every bin follows the phase of its nearest spectral peak. Partials then keep their
+    // shape instead of turning into a rough, phasey smear.
+    const isPeak = (k: number): boolean =>
+      k > 0 && k < BINS - 1 && (mags[k] ?? 0) > (mags[k - 1] ?? 0) && (mags[k] ?? 0) >= (mags[k + 1] ?? 0);
+    let lastPeak = -1;
+    for (let k = 0; k < BINS; k++) {
+      if (isPeak(k)) lastPeak = k;
+      owners[k] = lastPeak;
+    }
+    let nextPeak = -1;
+    for (let k = BINS - 1; k >= 0; k--) {
+      if (isPeak(k)) nextPeak = k;
+      const left = owners[k] ?? -1;
+      if (nextPeak !== -1 && (left === -1 || nextPeak - k < k - left)) owners[k] = nextPeak;
+    }
+    for (let k = 0; k < BINS; k++) {
+      const p = owners[k] ?? -1;
+      if (p === -1 || isPeak(k)) continue;
+      phases[k] = (phases[p] ?? 0) + ((inPhase[k] ?? 0) - (inPhase[p] ?? 0));
     }
 
     for (let k = 0; k < BINS; k++) {
@@ -124,17 +148,40 @@ export function shiftPitch(input: Float32Array, semitones: number): Float32Array
     }
   }
 
-  // Reading speed: the stretched loop is `hopOut / HOP` longer, so reading it at the same ratio keeps the length.
+  // Normalise the overlap-add, then read it back at the pitch ratio. The stretched loop is `outLen / len` times
+  // longer, so reading it at that same step keeps the length.
+  const y = new Float64Array(outLen);
+  for (let i = 0; i < outLen; i++) y[i] = (out[i] ?? 0) / Math.max(1e-9, norm[i] ?? 0);
+
   const step = outLen / len;
   const result = new Float32Array(len);
-  for (let i = 0; i < len; i++) {
-    const pos = i * step;
-    const i0 = Math.floor(pos) % outLen;
-    const i1 = (i0 + 1) % outLen;
-    const frac = pos - Math.floor(pos);
-    const a = (out[i0] ?? 0) / Math.max(1e-9, norm[i0] ?? 0);
-    const b = (out[i1] ?? 0) / Math.max(1e-9, norm[i1] ?? 0);
-    result[i] = a + (b - a) * frac;
-  }
+  for (let i = 0; i < len; i++) result[i] = readBandlimited(y, i * step, step);
   return result;
+}
+
+const SINC_HALF_WIDTH = 16;
+
+/**
+ * Reads the circular signal `y` at a fractional position with a Hann-windowed sinc. When `step` is above 1 (pitch
+ * going up), the cutoff drops to 1/step, so high frequencies are removed before they can fold back as aliasing.
+ */
+function readBandlimited(y: Float64Array, pos: number, step: number): number {
+  const n = y.length;
+  const cutoff = Math.min(1, 1 / step);
+  const reach = SINC_HALF_WIDTH / cutoff;
+  const from = Math.ceil(pos - reach);
+  const to = Math.floor(pos + reach);
+  let sum = 0;
+  let weight = 0;
+  for (let m = from; m <= to; m++) {
+    const x = pos - m;
+    const sinc = x === 0 ? 1 : Math.sin(Math.PI * cutoff * x) / (Math.PI * cutoff * x);
+    const hann = 0.5 + 0.5 * Math.cos((Math.PI * x) / reach);
+    const w = cutoff * sinc * hann;
+    const idx = ((m % n) + n) % n;
+    sum += (y[idx] ?? 0) * w;
+    weight += w;
+  }
+  // Dividing by the total weight keeps the level steady when the kernel is cut short at the edges.
+  return weight === 0 ? 0 : sum / weight;
 }

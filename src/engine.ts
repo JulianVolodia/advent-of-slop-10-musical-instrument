@@ -19,6 +19,7 @@ export interface Pad {
   bars: number;
   recorded: boolean;
   source: AudioBufferSourceNode | null;
+  sourceGain: GainNode | null;
   gain: GainNode;
   on: boolean;
   volume: number;
@@ -26,6 +27,9 @@ export interface Pad {
   rec: RecState;
   error: string | null;
 }
+
+/** Length of the fade used when a pad's loop is replaced, so the swap makes no click. */
+const FADE_SECONDS = 0.03;
 
 interface Take {
   recorder: MediaRecorder;
@@ -148,6 +152,7 @@ export class Engine {
       bars: BARS,
       recorded: false,
       source: null,
+      sourceGain: null,
       gain,
       on: false,
       volume: 0.8,
@@ -169,20 +174,48 @@ export class Engine {
       // The source had not started yet; nothing to stop.
     }
     pad.source.disconnect();
+    pad.sourceGain?.disconnect();
     pad.source = null;
+    pad.sourceGain = null;
   }
 
-  /** Starts a looping source at `when`, at the point the shared grid says it should be. */
+  /**
+   * Starts a looping source at `when`, at the point the shared grid says it should be. If the pad was already
+   * playing, the old source fades out while the new one fades in, so a pitch change or a new take makes no click.
+   */
   private play(pad: Pad, when: number): void {
-    this.halt(pad);
+    const old = pad.source;
+    const oldGain = pad.sourceGain;
+    if (old !== null && oldGain !== null) {
+      oldGain.gain.cancelScheduledValues(when);
+      oldGain.gain.setValueAtTime(1, when);
+      oldGain.gain.linearRampToValueAtTime(0, when + FADE_SECONDS);
+      try {
+        old.stop(when + FADE_SECONDS + 0.02);
+      } catch {
+        // Already stopped.
+      }
+      old.onended = () => {
+        old.disconnect();
+        oldGain.disconnect();
+      };
+    } else {
+      this.halt(pad);
+    }
+
     const src = this.ctx.createBufferSource();
     src.buffer = pad.buffer;
     src.loop = true;
     src.loopStart = 0;
     src.loopEnd = pad.loopSeconds;
-    src.connect(pad.gain);
+    const fade = this.ctx.createGain();
+    fade.gain.setValueAtTime(0, when);
+    fade.gain.linearRampToValueAtTime(1, when + FADE_SECONDS);
+    src.connect(fade);
+    fade.connect(pad.gain);
     src.start(when, this.offsetAt(pad, when));
     pad.source = src;
+    pad.sourceGain = fade;
   }
 
   private offsetAt(pad: Pad, when: number): number {
