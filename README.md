@@ -12,7 +12,8 @@ a take from your microphone; the take starts and stops on bar lines and loops in
 - Drag the crossfader, or use the left and right arrow keys, to move from the left deck to the right one.
 - Press **Rec** on a pad and allow the microphone. Recording starts on the next bar line; press **Stop** to end it on
   a bar line. Your take then loops on that pad.
-- **Pitch** moves a pad in semitones without changing its speed or tempo; release the slider to apply it. **Volume**
+- **Pitch** moves a pad up or down by up to three semitones without changing its speed or tempo; release the slider
+  to apply it. **Volume**
   sets its level.
 - Keys: `1` to `4` toggle the left pads, `7` to `0` the right pads, `Space` starts and stops.
 - The tutorial opens the first time you visit. Press **?** to see it again.

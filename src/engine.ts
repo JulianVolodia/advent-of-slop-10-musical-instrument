@@ -28,6 +28,9 @@ export interface Pad {
   error: string | null;
 }
 
+/** Pitch limit in semitones. Larger shifts make the phase vocoder crackle. */
+export const MAX_PITCH = 3;
+
 /** Length of the fade used when a pad's loop is replaced, so the swap makes no click. */
 const FADE_SECONDS = 0.03;
 
@@ -108,7 +111,8 @@ export class Engine {
   }
 
   /** Changes the pitch only: the loop keeps its speed and its length, and it stays on the grid. */
-  setPitch(pad: Pad, semitones: number): void {
+  setPitch(pad: Pad, requested: number): void {
+    const semitones = Math.min(MAX_PITCH, Math.max(-MAX_PITCH, Math.round(requested)));
     if (pad.semitones === semitones) return;
     pad.semitones = semitones;
     const shifted = shiftPitch(pad.base, semitones);

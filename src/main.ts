@@ -44,7 +44,7 @@ function buildDeck(side: Side): void {
         <button type="button" class="pad" aria-pressed="false"></button>
         <button type="button" class="rec" aria-label="Record a take"><span class="dot"></span><span class="rec-text">Rec</span></button>
       </div>
-      <label class="slider">Pitch <input type="range" min="-12" max="12" step="1" value="0" /> <span class="pitch-value">0</span></label>
+      <label class="slider">Pitch <input type="range" min="-3" max="3" step="1" value="0" /> <span class="pitch-value">0</span></label>
       <label class="slider">Volume <input type="range" min="0" max="1" step="0.01" value="0.8" /></label>
       <p class="status" aria-live="polite"></p>
     `;
@@ -183,7 +183,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Shape the sound',
-    text: 'Pitch moves a pad up or down in semitones, and the tempo stays the same. Release the slider to apply it. Volume sets how loud the pad is. Keys: 1 to 4 and 7 to 0 toggle the pads, Space starts and stops.',
+    text: 'Pitch moves a pad up or down by up to three semitones, and the tempo stays the same. Release the slider to apply it. Volume sets how loud the pad is. Keys: 1 to 4 and 7 to 0 toggle the pads, Space starts and stops.',
   },
 ];
 
