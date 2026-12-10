@@ -99,7 +99,8 @@ export function shiftPitch(input: Float32Array, semitones: number): Float32Array
       let delta = phase - (lastPhase[k] ?? 0) - (omega[k] ?? 0);
       delta -= TAU * Math.round(delta / TAU);
       lastPhase[k] = phase;
-      const freq = (omega[k] ?? 0) + delta / HOP;
+      // Bin frequency in radians per sample, plus the deviation found from the phase advance over one hop.
+      const freq = (TAU * k) / N + delta / HOP;
       sumPhase[k] = (sumPhase[k] ?? 0) + freq * hopOut;
       mags[k] = Math.hypot(r, i);
       inPhase[k] = phase;

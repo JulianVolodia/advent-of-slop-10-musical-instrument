@@ -31,6 +31,15 @@ test('pitch down by an octave halves the frequency and keeps the length', () => 
   assert.ok(Math.abs(f - 250) / 250 < 0.05, `got ${f} Hz`);
 });
 
+test('any number of semitones lands on the right note, not just octaves', () => {
+  for (const semitones of [-7, -1, 1, 4, 7]) {
+    const shifted = shiftPitch(tone, semitones);
+    const want = 500 * 2 ** (semitones / 12);
+    const got = frequencyOf(shifted, SR);
+    assert.ok(Math.abs(got - want) / want < 0.01, `${semitones} st: got ${got} Hz, want ${want} Hz`);
+  }
+});
+
 test('zero semitones returns the same loop', () => {
   const same = shiftPitch(tone, 0);
   assert.deepEqual(Array.from(same.slice(0, 50)), Array.from(tone.slice(0, 50)));
