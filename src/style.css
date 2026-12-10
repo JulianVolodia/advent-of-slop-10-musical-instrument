@@ -1,0 +1,288 @@
+:root {
+  color-scheme: dark;
+  --ink: #f2eee4;
+  --muted: #a9a394;
+  --panel: #23222c;
+  --panel-edge: #34323f;
+  --teal: #29d3b5;
+  --magenta: #e1479b;
+  --gold: #e2ab2f;
+  --red: #e0443e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #2b2640 0%, #15141b 60%);
+  color: var(--ink);
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+
+#app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 3.2rem 1rem 2rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+}
+
+h2 {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 1.3rem;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid var(--panel-edge);
+  background: #2c2b37;
+  color: var(--ink);
+  padding: 0.45rem 0.8rem;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.run {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1c1a17;
+  font-weight: 700;
+  min-width: 6rem;
+}
+
+.ghost {
+  background: transparent;
+}
+
+.bar {
+  min-width: 7.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.decks {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 170px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.deck {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pad-card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--panel);
+  border: 2px solid var(--panel-edge);
+  border-radius: 12px;
+}
+
+.pad-card.playing {
+  border-color: currentColor;
+}
+
+.pad-card.left {
+  color: var(--teal);
+}
+
+.pad-card.right {
+  color: var(--magenta);
+}
+
+.pad-head {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pad {
+  flex: 1;
+  min-height: 3rem;
+  font-weight: 700;
+  text-align: left;
+  background: #2c2b37;
+}
+
+.pad.on {
+  background: currentColor;
+  color: #15141b;
+  border-color: currentColor;
+}
+
+.left .pad.on {
+  background: linear-gradient(135deg, #29d3b5, #2c9fd0);
+}
+
+.right .pad.on {
+  background: linear-gradient(135deg, #e1479b, #f0883e);
+}
+
+.rec {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+}
+
+.rec .dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.rec.armed .dot {
+  animation: blink 0.6s steps(2) infinite;
+}
+
+.rec.recording {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.rec.recording .dot {
+  background: var(--ink);
+  animation: none;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.slider input {
+  flex: 1;
+  accent-color: currentColor;
+}
+
+.pitch-value {
+  min-width: 2.2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.mixer {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding-top: 1rem;
+}
+
+.mixer input {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+.side-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.credit {
+  margin-top: 1.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  max-width: 70ch;
+}
+
+.tutorial {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.7);
+  z-index: 10;
+}
+
+.tutorial[hidden] {
+  display: none;
+}
+
+.card {
+  max-width: 420px;
+  padding: 1.2rem 1.3rem;
+  background: var(--panel);
+  border: 2px solid var(--panel-edge);
+  border-radius: 14px;
+}
+
+.step-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.card p {
+  margin: 0.2rem 0 0.8rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (max-width: 760px) {
+  .decks {
+    grid-template-columns: 1fr;
+  }
+
+  .mixer {
+    order: -1;
+    padding-top: 0;
+  }
+}

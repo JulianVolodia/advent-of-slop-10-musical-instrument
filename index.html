@@ -3,11 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>DJ Pad: Silent Night R&amp;B</title>
+    <meta
+      name="description"
+      content="Made for Advent of AI Slop, December 2026. Two decks of four pads, a crossfader, and your own microphone takes, all in time."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="DJ Pad: Silent Night R&amp;B" />
+    <meta
+      property="og:description"
+      content="Two decks of four pads, a crossfader, and your own microphone takes, all in time."
+    />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -16,7 +22,44 @@
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="1" name="Living fishtank"></advent-badge>
-    <main id="app"></main>
+    <advent-badge day="10" name="Musical instrument"></advent-badge>
+    <main id="app">
+      <header class="top">
+        <h1>DJ Pad</h1>
+        <div class="transport">
+          <button id="run" type="button" class="run">Start</button>
+          <span id="bar" class="bar" aria-live="polite">Ready</span>
+          <button id="help" type="button" class="ghost" aria-label="Show the tutorial">?</button>
+        </div>
+      </header>
+
+      <section class="decks">
+        <div id="deck-left" class="deck" aria-label="Left deck"></div>
+        <div class="mixer">
+          <span class="side-label">Left</span>
+          <input id="fader" type="range" min="0" max="1" step="0.01" value="0" aria-label="Crossfader" />
+          <span class="side-label">Right</span>
+        </div>
+        <div id="deck-right" class="deck" aria-label="Right deck"></div>
+      </section>
+
+      <p class="credit">
+        Melody: the opening of Silent Night (Stille Nacht), Franz Gruber, 1818, public domain. Every sound is synthesized
+        in your browser. Keys: 1 to 4 toggle the left pads, 7 to 0 the right pads, Space starts and stops, arrow keys move
+        the crossfader.
+      </p>
+    </main>
+
+    <section id="tutorial" class="tutorial" hidden aria-labelledby="tut-title">
+      <div class="card">
+        <p class="step-count" id="tut-count"></p>
+        <h2 id="tut-title"></h2>
+        <p id="tut-text"></p>
+        <div class="actions">
+          <button id="tut-skip" type="button" class="ghost">Skip</button>
+          <button id="tut-next" type="button" class="run">Next</button>
+        </div>
+      </div>
+    </section>
   </body>
 </html>

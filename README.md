@@ -1,32 +1,42 @@
-# My Advent of AI Slop entry
+# DJ Pad: Silent Night R&B
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+My entry for day 10 of [Advent of AI Slop](https://advent-of-slop.quesma.com): "Musical instrument".
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Two decks of four pads each, one on the left and one on the right, with a crossfader between them. Both decks run on
+one clock, so the left and right layers stay in time while you slide from one to the other. Each pad can also record
+a take from your microphone; the take starts and stops on bar lines and loops in time with the rest.
 
-## Publishing
+## How to play
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+- Press **Start**, then tap pads to bring their layers in and out.
+- Drag the crossfader, or use the left and right arrow keys, to move from the left deck to the right one.
+- Press **Rec** on a pad and allow the microphone. Recording starts on the next bar line; press **Stop** to end it on
+  a bar line. Your take then loops on that pad.
+- **Pitch** moves a pad in semitones and also changes its speed, like a turntable. **Volume** sets its level.
+- Keys: `1` to `4` toggle the left pads, `7` to `0` the right pads, `Space` starts and stops.
+- The tutorial opens the first time you visit. Press **?** to see it again.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Sources
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+- **Melody:** the opening motif of *Silent Night* (*Stille Nacht*), music by Franz Gruber, 1818. Public domain.
+- **Sounds:** none downloaded. Every sound, including the drums, keys, bass and pads, is synthesized in the browser from
+  code. The chords, beats and both R&B arrangements are new.
+- **Microphone takes:** recorded by the visitor in their own browser; nothing is uploaded anywhere.
 
-## More
+## How it was made
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+- **Model:** Claude Haiku 5.5 (`claude-haiku-5-5`).
+- **Agent:** Claude Code.
+- **Tokens:** not recorded.
+- **Process:** the page was built in one session with Claude Code: the synthesis, the clock and bar grid, the recording
+  flow, the tutorial, and tests for the grid and the loops. The page was checked in a headless browser with a fake
+  microphone.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+## Commands
 
 ```sh
 pnpm install
 pnpm dev      # http://localhost:5173/
+pnpm test
 pnpm build
 ```
