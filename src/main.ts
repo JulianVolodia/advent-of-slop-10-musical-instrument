@@ -69,8 +69,12 @@ function buildDeck(side: Side): void {
     });
     pitch.addEventListener('input', () => {
       const semitones = Number(pitch.value);
-      engine.setPitch(pad, semitones);
       pitchLabel.textContent = semitones > 0 ? `+${semitones}` : String(semitones);
+    });
+    // Shifting takes a moment, so it runs when the slider is released, not on every step.
+    pitch.addEventListener('change', () => {
+      engine.setPitch(pad, Number(pitch.value));
+      render();
     });
     volume.addEventListener('input', () => {
       engine.setVolume(pad, Number(volume.value));
@@ -179,7 +183,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Shape the sound',
-    text: 'Pitch moves a pad up or down in semitones, and it also speeds the pad up or down like a turntable. Volume sets how loud the pad is. Keys: 1 to 4 and 7 to 0 toggle the pads, Space starts and stops.',
+    text: 'Pitch moves a pad up or down in semitones, and the tempo stays the same. Release the slider to apply it. Volume sets how loud the pad is. Keys: 1 to 4 and 7 to 0 toggle the pads, Space starts and stops.',
   },
 ];
 

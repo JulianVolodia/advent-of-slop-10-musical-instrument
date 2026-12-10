@@ -1,4 +1,5 @@
 import { BARS, BAR_SECONDS, barsBetween, nextBoundary, renderStems, type Stem } from './music.ts';
+import { shiftPitch } from './pitch.ts';
 
 export type Side = 'left' | 'right';
 export type RecState = 'idle' | 'armed' | 'recording';
@@ -8,6 +9,8 @@ export interface Pad {
   index: number;
   name: string;
   buffer: AudioBuffer;
+  /** The loop as recorded or synthesized, before any pitch change. */
+  base: Float32Array<ArrayBuffer>;
   /** Length of the loop in seconds: always a whole number of bars. */
   loopSeconds: number;
   /** Bar on the grid where the loop's first sample sits. 0 for the built-in loops. */
@@ -32,8 +35,6 @@ interface Take {
   stopAt: number;
   cancelled: boolean;
 }
-
-const rateOf = (semitones: number): number => 2 ** (semitones / 12);
 
 /**
  * All pads play from one clock, on one bar grid. A pad's loop is always a whole number of bars, so the left and
@@ -102,9 +103,15 @@ export class Engine {
     this.applyGain(pad);
   }
 
+  /** Changes the pitch only: the loop keeps its speed and its length, and it stays on the grid. */
   setPitch(pad: Pad, semitones: number): void {
+    if (pad.semitones === semitones) return;
     pad.semitones = semitones;
-    pad.source?.playbackRate.setTargetAtTime(rateOf(semitones), this.ctx.currentTime, 0.02);
+    const shifted = shiftPitch(pad.base, semitones);
+    const buffer = this.ctx.createBuffer(1, shifted.length, this.ctx.sampleRate);
+    buffer.copyToChannel(shifted, 0);
+    pad.buffer = buffer;
+    if (this.running) this.play(pad, this.ctx.currentTime + 0.02);
   }
 
   /** 0 is the left deck only, 1 is the right deck only. Equal power in between. */
@@ -135,6 +142,7 @@ export class Engine {
       index,
       name: stem.name,
       buffer,
+      base: stem.samples,
       loopSeconds: BARS * BAR_SECONDS,
       originBars: 0,
       bars: BARS,
@@ -172,7 +180,6 @@ export class Engine {
     src.loop = true;
     src.loopStart = 0;
     src.loopEnd = pad.loopSeconds;
-    src.playbackRate.value = rateOf(pad.semitones);
     src.connect(pad.gain);
     src.start(when, this.offsetAt(pad, when));
     pad.source = src;
@@ -251,9 +258,11 @@ export class Engine {
       const length = Math.round(bars * BAR_SECONDS * sr);
       const samples = new Float32Array(length);
       samples.set(decoded.getChannelData(0).subarray(0, length));
+      const shifted = shiftPitch(samples, pad.semitones);
       const buffer = this.ctx.createBuffer(1, length, sr);
-      buffer.copyToChannel(samples, 0);
+      buffer.copyToChannel(shifted, 0);
 
+      pad.base = samples;
       pad.buffer = buffer;
       pad.loopSeconds = bars * BAR_SECONDS;
       pad.bars = bars;
