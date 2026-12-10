@@ -34,6 +34,7 @@ type Voice = (t: number) => number;
 type Writer = (at: number, dur: number, voice: Voice, gain?: number) => void;
 
 const TAU = 2 * Math.PI;
+const RELEASE_SECONDS = 0.03;
 
 function hz(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
@@ -159,7 +160,9 @@ function stem(sr: number, name: string, seed: number, build: (w: Writer, r: () =
     for (let i = 0; i < len; i++) {
       // Wrap around the loop, so notes that ring past the last bar continue at the start.
       const idx = (((first + i) % n) + n) % n;
-      samples[idx] = (samples[idx] ?? 0) + gain * voice(i / sr);
+      // Every note ends in a short release, so a note that is still ringing does not stop with a click.
+      const release = Math.min(1, (dur - i / sr) / RELEASE_SECONDS);
+      samples[idx] = (samples[idx] ?? 0) + gain * release * voice(i / sr);
     }
   };
   build(write, noise(seed));
